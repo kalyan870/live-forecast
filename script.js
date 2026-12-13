@@ -1,6 +1,13 @@
-// Public source must not contain a live API credential. Users add their own key
-// through the setup panel; it remains in this browser's local storage.
+// Local development may load a private config.local.json (gitignored).
+// The setup panel remains available for deployments and fresh browsers.
 let API_KEY = localStorage.getItem('liveForecastApiKey') || '';
+const localConfigReady = fetch('./config.local.json', { cache: 'no-store' })
+  .then(response => response.ok ? response.json() : {})
+  .catch(() => ({}))
+  .then(config => {
+    if (config.openWeatherApiKey) API_KEY = config.openWeatherApiKey.trim();
+    if (API_KEY) document.getElementById('apiKeyStatus').textContent = 'An API key is configured in this browser.';
+  });
 
 const fetchJson = async url => {
   const response = await fetch(url);
@@ -388,4 +395,7 @@ function shareWeather() {
 }
 
 // Auto load
-window.onload = () => getLocationWeather();
+window.onload = async () => {
+  await localConfigReady;
+  getLocationWeather();
+};

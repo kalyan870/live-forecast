@@ -10,6 +10,10 @@
 
 </div>
 
+## Live application output
+
+![Live Forecast dashboard showing current conditions, UV and air quality, hourly and five-day forecasts, and the rain radar area](docs/screenshots/live-forecast-output.jpg)
+
 ![Live Forecast frontend data flow](docs/architecture.svg)
 
 ## What it includes
@@ -36,6 +40,8 @@ Open <http://localhost:8000>. Use `localhost` when testing browser geolocation; 
 1. Create an OpenWeather API key and ensure the required API products are enabled for your account.
 2. Open **Weather API setup** in the page.
 3. Paste the key and choose **Save key**.
+
+For local development, copy `config.example.json` to `config.local.json` and set `openWeatherApiKey`. The local config file is ignored by Git. You can also enter the key in the page setup panel, which stores it in this browser's local storage.
 
 The key is stored in this browser's local storage and is sent directly to OpenWeather for API requests. It is not included in this repository. A static client-side app cannot keep an API key secret from its browser user; use a key intended for client use, configure provider restrictions and usage limits where available, and rotate any key that was previously committed or shared. Remove it from local storage to clear it from this browser.
 
