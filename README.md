@@ -1,43 +1,72 @@
+<div align="center">
+
 # Live Forecast
 
-A lightweight weather dashboard built with plain HTML, CSS, and JavaScript. This repository is the standalone frontend project from the `live forecast` folder; it is separate from the Python weather project.
+### Weather, at a glance.
 
-## Features
+**A responsive HTML, CSS, and JavaScript dashboard for current conditions, forecasts, air quality, and rain radar.**
 
-- Search by city, district, or state, or use browser geolocation.
-- Current conditions, humidity, wind, visibility, UV, and air quality.
-- 24-hour and 5-day forecast views with an embedded rain radar.
-- Weather-based outing guidance, saved favourite cities, theme toggle, voice summary, and WhatsApp sharing.
-- Responsive glass-style interface with a live clock.
+[OpenWeather](https://openweathermap.org/api) · [Run locally](#run-locally) · [Configure the API key](#configure-openweather)
+
+</div>
+
+![Live Forecast frontend data flow](docs/architecture.svg)
+
+## What it includes
+
+- Search by city, district, and state through OpenWeather's direct geocoding endpoint, or request browser location.
+- Current temperature, feels-like temperature, humidity, wind, visibility, sunrise, and sunset.
+- UV index from Open-Meteo, plus air-quality data from OpenWeather.
+- An hourly forecast, five-day outlook, and embedded Windy rain radar.
+- A time-based forecast comparison, saved places, theme preference, voice summary, and WhatsApp sharing.
+- Responsive layouts, keyboard focus states, reduced-motion support, and screen-reader status announcements.
 
 ## Run locally
 
-Open `index.html` in a browser or serve this directory with any static web server, for example:
+This is a static frontend with no build step and no Python application backend. From the project directory, start any static web server. For example:
 
 ```bash
 python -m http.server 8000
 ```
 
-Then open <http://localhost:8000>.
+Open <http://localhost:8000>. Use `localhost` when testing browser geolocation; opening the file directly may block browser API requests.
 
-## API key setup
+## Configure OpenWeather
 
-The app uses the OpenWeather Current Weather, 5 Day / 3 Hour Forecast, UV Index, and Air Pollution APIs. Create an API key with OpenWeather and enter it under **Weather API setup** in the app. The key is saved in the current browser's local storage and is not included in this repository. A browser-based app necessarily sends that key to OpenWeather with requests; use a key with appropriate restrictions and usage limits. Never commit a live key.
+1. Create an OpenWeather API key and ensure the required API products are enabled for your account.
+2. Open **Weather API setup** in the page.
+3. Paste the key and choose **Save key**.
 
-Some OpenWeather endpoints may require an eligible plan or active API access. If an individual data card is unavailable, the rest of the dashboard may still work.
+The key is stored in this browser's local storage and is sent directly to OpenWeather for API requests. It is not included in this repository. A static client-side app cannot keep an API key secret from its browser user; use a key intended for client use, configure provider restrictions and usage limits where available, and rotate any key that was previously committed or shared. Remove it from local storage to clear it from this browser.
 
-## Project files
+OpenWeather plan access can vary by endpoint. If air quality or another feed is unavailable, that section may show an unavailable state while the rest of the app continues to work. UV data comes from Open-Meteo's free API, which its terms restrict to non-commercial use and require CC BY 4.0 attribution. The page links to Open-Meteo in its footer; use an appropriate paid/commercial data plan before using this app commercially.
 
-| File | Purpose |
-| --- | --- |
-| `index.html` | Page structure and weather setup panel |
-| `style.css` | Responsive interface and light/dark themes |
-| `script.js` | OpenWeather requests, forecasts, radar, favorites, and interactions |
+## Project map
 
-## Data flow
+```text
+.
+├── index.html              # Accessible page structure
+├── style.css               # Original app styling
+├── polish.css              # Responsive design system and theme refinements
+├── script.js               # API requests and app interactions
+├── docs/
+│   └── architecture.svg    # Frontend and service flow
+└── README.md
+```
 
-![Frontend architecture](docs/architecture.svg)
+## Data and privacy
 
-## Notes
+Search queries, coordinates, and the API key are sent to OpenWeather. Coordinates are sent to Open-Meteo for UV data. Browser geolocation is requested only when you choose **Use my location**. Theme, saved places, and the API key are held in local storage on the current browser. The project has no app server, account system, or analytics integration.
 
-This is a frontend project with no Python backend. Weather values and alerts are informational and can be delayed or unavailable; use official local sources for emergency decisions.
+## Forecast limitations
+
+Weather feeds can be delayed, incomplete, or unavailable. The outing planner compares the selected time with the nearest forecast interval; it is informational and cannot guarantee safety. Follow local authorities for severe weather and emergency decisions.
+
+## Main services
+
+- [OpenWeather Current Weather](https://openweathermap.org/current)
+- [OpenWeather Geocoding](https://openweathermap.org/api/geocoding-api)
+- [OpenWeather 5 Day / 3 Hour Forecast](https://openweathermap.org/forecast5)
+- [OpenWeather Air Pollution](https://openweathermap.org/api/air-pollution)
+- [Open-Meteo Forecast API](https://open-meteo.com/en/docs)
+- [Windy](https://www.windy.com/)

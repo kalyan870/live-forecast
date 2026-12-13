@@ -1,116 +1,129 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Live Forecast</title>
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#eaf4ff">
+  <meta name="description" content="A responsive live weather dashboard with current conditions, air quality, radar, hourly forecasts, and a five-day outlook.">
+  <meta property="og:title" content="Live Forecast | Weather, at a glance">
+  <meta property="og:description" content="Current conditions, air quality, radar, and forecasts in one clear dashboard.">
+  <meta property="og:type" content="website">
+  <title>Live Forecast | Weather, at a glance</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="polish.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
-  <!-- Theme Toggle -->
-  <button id="themeToggle" class="theme-toggle">
-    <i class="fas fa-moon"></i>
+  <a class="skip-link" href="#main">Skip to forecast</a>
+  <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark theme" title="Toggle theme">
+    <i class="fas fa-moon" aria-hidden="true"></i>
   </button>
+  <div id="dynamicBg" class="dynamic-bg" aria-hidden="true"></div>
 
-  <!-- Dynamic Background -->
-  <div id="dynamicBg" class="dynamic-bg"></div>
-
-  <div class="container">
-    <!-- Live Clock -->
-    <div id="liveClock" class="live-clock"></div>
-
-    <!-- Alert Banner -->
-    <div id="alertBanner" class="hidden alert-banner">
-      <i class="fas fa-exclamation-triangle"></i> <span id="alertText"></span>
-    </div>
-
-    <h1>Live Forecast</h1>
-
-    <div class="location-selector">
-      <input type="text" id="city" placeholder="City" />
-      <input type="text" id="district" placeholder="District" />
-      <input type="text" id="state" placeholder="State" />
-      <select id="country"><option value="IN">India</option></select>
-      <button class="search-btn" onclick="searchFlexibleLocation()">Search</button>
-    </div>
-
-    <details class="api-settings">
-      <summary>Weather API setup</summary>
-      <p>Use your OpenWeather API key. It is saved in this browser only.</p>
-      <div class="api-key-row">
-        <input id="apiKeyInput" type="password" autocomplete="off" placeholder="OpenWeather API key" aria-label="OpenWeather API key" />
-        <button type="button" onclick="saveWeatherApiKey()">Save key</button>
+  <main id="main" class="container">
+    <header class="app-header">
+      <div class="brand-mark" aria-hidden="true"><i class="fas fa-cloud-sun"></i></div>
+      <div class="brand-copy">
+        <p class="eyebrow">YOUR WEATHER, IN CONTEXT</p>
+        <h1>Live Forecast</h1>
+        <p class="hero-copy">A clear view of what the sky is doing now and what comes next.</p>
       </div>
+      <div id="liveClock" class="live-clock" aria-label="Current local time"></div>
+    </header>
+
+    <div id="alertBanner" class="hidden alert-banner" role="alert">
+      <i class="fas fa-triangle-exclamation" aria-hidden="true"></i> <span id="alertText"></span>
+    </div>
+
+    <section class="search-panel" aria-labelledby="searchHeading">
+      <div class="section-heading">
+        <div><p class="eyebrow">START WITH A PLACE</p><h2 id="searchHeading">Where should we look?</h2></div>
+        <span class="secure-note"><i class="fas fa-location-dot" aria-hidden="true"></i> Search or use your location</span>
+      </div>
+      <form id="citySearchForm" class="location-selector">
+        <label class="sr-only" for="city">City</label>
+        <input type="text" id="city" placeholder="City, e.g. Visakhapatnam" autocomplete="address-level2">
+        <label class="sr-only" for="district">District</label>
+        <input type="text" id="district" placeholder="District (optional)" autocomplete="address-level3">
+        <label class="sr-only" for="state">State</label>
+        <input type="text" id="state" placeholder="State (optional)" autocomplete="address-level1">
+        <label class="sr-only" for="country">Country</label>
+        <select id="country" autocomplete="country-name"><option value="IN">India</option></select>
+        <button class="search-btn" type="submit"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Search forecast</button>
+      </form>
+      <button class="location-btn" type="button" onclick="getLocationWeather()"><i class="fas fa-location-crosshairs" aria-hidden="true"></i> Use my location</button>
+    </section>
+
+    <details class="api-settings" id="apiSettings">
+      <summary>Weather API setup</summary>
+      <p>Enter an OpenWeather API key. It stays in this browser and is sent to OpenWeather with requests.</p>
+      <form id="apiKeyForm" class="api-key-row">
+        <label class="sr-only" for="apiKeyInput">OpenWeather API key</label>
+        <input id="apiKeyInput" name="apiKey" type="password" autocomplete="new-password" placeholder="Paste your OpenWeather API key">
+        <button type="submit">Save key</button>
+      </form>
       <small id="apiKeyStatus" role="status" aria-live="polite"></small>
     </details>
 
-    <div class="or-text">— OR —</div>
-    <div class="location-btn" onclick="getLocationWeather()">Use My Location</div>
-
-    <div id="loading" class="loading hidden">
-      <div class="sun-loader">☀️</div>
-      <div>Loading beautiful weather...</div>
+    <div id="loading" class="loading hidden" role="status" aria-live="polite">
+      <span class="sun-loader" aria-hidden="true">&#9728;</span>
+      <span>Loading current conditions and forecast...</span>
     </div>
 
-    <div class="weather-info hidden" id="weatherInfo">
-      <div id="currentIcon"></div>
-      <div class="temp pulse" id="temp">-</div>
-      <div id="minMax"></div>
-      <div class="description" id="description">-</div>
-      <div class="location" id="location">-</div>
-      <div id="uvBadge"></div>
-      <div id="aqiBadge" style="margin:10px 0;"></div>
-
-      <div class="details">
-        <div><i class="fas fa-tint"></i><br><span id="humidity">-</span>%</div>
-        <div><i class="fas fa-wind"></i><br><span id="wind">-</span> m/s</div>
-        <div><i class="fas fa-eye"></i><br><span id="visibility">-</span> km</div>
+    <section class="weather-info hidden" id="weatherInfo" aria-label="Current conditions">
+      <div class="current-overview">
+        <div id="currentIcon" aria-hidden="true"></div>
+        <div class="temp pulse" id="temp">-</div>
+        <div class="description" id="description">-</div>
+        <div class="location" id="location">-</div>
+        <div class="temperature-range" id="minMax"></div>
       </div>
-
+      <div class="condition-badges"><div id="uvBadge"></div><div id="aqiBadge"></div></div>
+      <div class="details" aria-label="Weather details">
+        <div><i class="fas fa-droplet" aria-hidden="true"></i><span class="detail-label">Humidity</span><strong><span id="humidity">-</span>%</strong></div>
+        <div><i class="fas fa-wind" aria-hidden="true"></i><span class="detail-label">Wind</span><strong><span id="wind">-</span> m/s</strong></div>
+        <div><i class="fas fa-eye" aria-hidden="true"></i><span class="detail-label">Visibility</span><strong><span id="visibility">-</span> km</strong></div>
+      </div>
       <div id="extraFeatures"></div>
-    </div>
+    </section>
 
-    <div class="travel-planner">
-      <h2>Planning to go out?</h2>
-      <div class="date-time-inputs">
-        <input type="date" id="visitDate" />
-        <input type="time" id="visitTime" />
+    <section class="travel-planner" aria-labelledby="plannerHeading">
+      <div class="section-heading">
+        <div><p class="eyebrow">PLAN AHEAD</p><h2 id="plannerHeading">Check the forecast for a time</h2></div>
+        <i class="fas fa-calendar-day section-icon" aria-hidden="true"></i>
       </div>
-      <button class="check-btn" onclick="checkIfSafeToGo()">Check If Safe</button>
-      <div id="recommendation">Select date & time above</div>
-    </div>
+      <div class="date-time-inputs">
+        <label for="visitDate">Date<input type="date" id="visitDate" autocomplete="off"></label>
+        <label for="visitTime">Time<input type="time" id="visitTime" autocomplete="off"></label>
+      </div>
+      <button class="check-btn" type="button" onclick="checkForecastOutlook()">View weather outlook</button>
+      <div id="recommendation" role="status" aria-live="polite">Choose a date and time to compare against the forecast.</div>
+      <p class="disclaimer">Forecast guidance is informational and cannot guarantee safety. Follow official local advisories.</p>
+    </section>
 
-    <div class="forecast-section"><h2>24-Hour Forecast</h2><div id="hourlyForecast" class="hourly-forecast"></div></div>
-    <div class="forecast-section"><h2>5-Day Forecast</h2><div id="dailyForecast" class="daily-forecast"></div></div>
+    <section class="forecast-section" aria-labelledby="hourlyHeading">
+      <div class="section-heading"><div><p class="eyebrow">THE NEXT FEW HOURS</p><h2 id="hourlyHeading">24-hour forecast</h2></div></div>
+      <div id="hourlyForecast" class="hourly-forecast" tabindex="0" aria-label="Hourly forecast"></div>
+    </section>
+    <section class="forecast-section" aria-labelledby="dailyHeading">
+      <div class="section-heading"><div><p class="eyebrow">THE WEEK AHEAD</p><h2 id="dailyHeading">5-day forecast</h2></div></div>
+      <div id="dailyForecast" class="daily-forecast"></div>
+    </section>
 
-    <!-- Live Rain Radar -->
-    <div class="forecast-section">
-      <h2>🌧️ Live Rain Radar</h2>
-      <iframe id="windyRadar" width="100%" height="450" style="border-radius:30px;overflow:hidden;box-shadow:0 15px 40px rgba(0,0,0,0.4);border:none;" frameborder="0" allowfullscreen></iframe>
-    </div>
+    <section class="forecast-section radar-section" aria-labelledby="radarHeading">
+      <div class="section-heading"><div><p class="eyebrow">MAP VIEW</p><h2 id="radarHeading">Rain radar</h2></div></div>
+      <iframe id="windyRadar" title="Windy live rain radar" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </section>
 
-    <button onclick="shareWeather()" class="check-btn" style="background:#25D366;margin:30px auto 10px;display:block;">
-      WhatsApp Share
-    </button>
+    <section class="action-panel" aria-label="Weather actions">
+      <button type="button" onclick="shareWeather()"><i class="fab fa-whatsapp" aria-hidden="true"></i> Share weather</button>
+      <button type="button" onclick="speakWeather()"><i class="fas fa-volume-high" aria-hidden="true"></i> Listen</button>
+      <button type="button" onclick="saveCurrentLocation()"><i class="fas fa-bookmark" aria-hidden="true"></i> Save place</button>
+      <button type="button" onclick="showFavorites()"><i class="fas fa-star" aria-hidden="true"></i> Favorites</button>
+    </section>
 
-    <button onclick="speakWeather()" class="check-btn" style="background:#ff6b6b;margin:15px auto 10px;display:block;">
-      Voice Summary
-    </button>
-
-    <button onclick="saveCurrentLocation()" class="check-btn" style="background:#51cf66;margin:10px auto;display:block;">
-      Save as Favorite
-    </button>
-
-    <button onclick="showFavorites()" class="check-btn" style="background:#339af0;margin:10px auto 20px;display:block;">
-      My Favorite Cities
-    </button>
-
-    <div class="footer">
-      Made with ❤️ by <strong>You</strong>
-    </div>
-  </div>
-
+    <footer class="footer">Weather data by OpenWeather <span aria-hidden="true">&middot;</span> UV data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> <span aria-hidden="true">&middot;</span> Radar by Windy <span aria-hidden="true">&middot;</span> Made for clearer everyday planning</footer>
+  </main>
   <script src="script.js"></script>
 </body>
 </html>
