@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Live Forecast</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+  <!-- Theme Toggle -->
+  <button id="themeToggle" class="theme-toggle">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <!-- Dynamic Background -->
+  <div id="dynamicBg" class="dynamic-bg"></div>
+
+  <div class="container">
+    <!-- Live Clock -->
+    <div id="liveClock" class="live-clock"></div>
+
+    <!-- Alert Banner -->
+    <div id="alertBanner" class="hidden alert-banner">
+      <i class="fas fa-exclamation-triangle"></i> <span id="alertText"></span>
+    </div>
+
+    <h1>Live Forecast</h1>
+
+    <div class="location-selector">
+      <input type="text" id="city" placeholder="City" />
+      <input type="text" id="district" placeholder="District" />
+      <input type="text" id="state" placeholder="State" />
+      <select id="country"><option value="IN">India</option></select>
+      <button class="search-btn" onclick="searchFlexibleLocation()">Search</button>
+    </div>
+
+    <details class="api-settings">
+      <summary>Weather API setup</summary>
+      <p>Use your OpenWeather API key. It is saved in this browser only.</p>
+      <div class="api-key-row">
+        <input id="apiKeyInput" type="password" autocomplete="off" placeholder="OpenWeather API key" aria-label="OpenWeather API key" />
+        <button type="button" onclick="saveWeatherApiKey()">Save key</button>
+      </div>
+      <small id="apiKeyStatus" role="status" aria-live="polite"></small>
+    </details>
+
+    <div class="or-text">— OR —</div>
+    <div class="location-btn" onclick="getLocationWeather()">Use My Location</div>
+
+    <div id="loading" class="loading hidden">
+      <div class="sun-loader">☀️</div>
+      <div>Loading beautiful weather...</div>
+    </div>
+
+    <div class="weather-info hidden" id="weatherInfo">
+      <div id="currentIcon"></div>
+      <div class="temp pulse" id="temp">-</div>
+      <div id="minMax"></div>
+      <div class="description" id="description">-</div>
+      <div class="location" id="location">-</div>
+      <div id="uvBadge"></div>
+      <div id="aqiBadge" style="margin:10px 0;"></div>
+
+      <div class="details">
+        <div><i class="fas fa-tint"></i><br><span id="humidity">-</span>%</div>
+        <div><i class="fas fa-wind"></i><br><span id="wind">-</span> m/s</div>
+        <div><i class="fas fa-eye"></i><br><span id="visibility">-</span> km</div>
+      </div>
+
+      <div id="extraFeatures"></div>
+    </div>
+
+    <div class="travel-planner">
+      <h2>Planning to go out?</h2>
+      <div class="date-time-inputs">
+        <input type="date" id="visitDate" />
+        <input type="time" id="visitTime" />
+      </div>
+      <button class="check-btn" onclick="checkIfSafeToGo()">Check If Safe</button>
+      <div id="recommendation">Select date & time above</div>
+    </div>
+
+    <div class="forecast-section"><h2>24-Hour Forecast</h2><div id="hourlyForecast" class="hourly-forecast"></div></div>
+    <div class="forecast-section"><h2>5-Day Forecast</h2><div id="dailyForecast" class="daily-forecast"></div></div>
+
+    <!-- Live Rain Radar -->
+    <div class="forecast-section">
+      <h2>🌧️ Live Rain Radar</h2>
+      <iframe id="windyRadar" width="100%" height="450" style="border-radius:30px;overflow:hidden;box-shadow:0 15px 40px rgba(0,0,0,0.4);border:none;" frameborder="0" allowfullscreen></iframe>
+    </div>
+
+    <button onclick="shareWeather()" class="check-btn" style="background:#25D366;margin:30px auto 10px;display:block;">
+      WhatsApp Share
+    </button>
+
+    <button onclick="speakWeather()" class="check-btn" style="background:#ff6b6b;margin:15px auto 10px;display:block;">
+      Voice Summary
+    </button>
+
+    <button onclick="saveCurrentLocation()" class="check-btn" style="background:#51cf66;margin:10px auto;display:block;">
+      Save as Favorite
+    </button>
+
+    <button onclick="showFavorites()" class="check-btn" style="background:#339af0;margin:10px auto 20px;display:block;">
+      My Favorite Cities
+    </button>
+
+    <div class="footer">
+      Made with ❤️ by <strong>You</strong>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
