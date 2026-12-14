@@ -6,7 +6,7 @@
 
 **A responsive HTML, CSS, and JavaScript dashboard for current conditions, forecasts, air quality, and rain radar.**
 
-[OpenWeather](https://openweathermap.org/api) · [Run locally](#run-locally) · [Configure the API key](#configure-openweather)
+[Open live app](https://kalyan-live-forecast.vercel.app/) | [OpenWeather](https://openweathermap.org/api) · [Run locally](#run-locally) · [Configure the API key](#configure-openweather)
 
 </div>
 
