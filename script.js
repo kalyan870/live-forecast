@@ -1,8 +1,10 @@
 // Local development may load a private config.local.json (gitignored).
 // The setup panel remains available for deployments and fresh browsers.
 let API_KEY = localStorage.getItem('liveForecastApiKey') || '';
-const localConfigReady = fetch('./config.local.json', { cache: 'no-store' })
-  .then(response => response.ok ? response.json() : {})
+const isLocalDevelopment = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+const localConfigReady = (isLocalDevelopment
+  ? fetch('./config.local.json', { cache: 'no-store' }).then(response => response.ok ? response.json() : {})
+  : Promise.resolve({}))
   .catch(() => ({}))
   .then(config => {
     if (config.openWeatherApiKey) API_KEY = config.openWeatherApiKey.trim();
