@@ -10,6 +10,12 @@
 
 </div>
 
+## Live preview
+
+![Live screenshot of Live Forecast](docs/screenshots/live-preview.png)
+
+[Open the live app →](https://kalyan-live-forecast.vercel.app/)
+
 ## Live application output
 
 ![Live Forecast dashboard showing current conditions, UV and air quality, hourly and five-day forecasts, and the rain radar area](docs/screenshots/live-forecast-output.jpg)
